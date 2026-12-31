@@ -4,10 +4,10 @@
   "description": "Cleanlist from your terminal: find people, enrich CSVs and lists, run smart agents, export. Built for Claude Code, Cursor and Codex.",
   "license": "MIT",
   "author": "Cleanlist <sal@cleanlist.ai>",
-  "homepage": "https://github.com/Cleanlist-ai/cleanlist-cli#readme",
+  "homepage": "https://github.com/CluGTM/cleanlist-cli#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Cleanlist-ai/cleanlist-cli.git"
+    "url": "git+https://github.com/CluGTM/cleanlist-cli.git"
   },
   "keywords": [
     "cleanlist",
