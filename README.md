@@ -226,7 +226,7 @@ Cleanlist entry in place and leaves every other server and setting as it was.
 | `CLEANLIST_API_KEY` | API key; overrides any saved login |
 | `CLEANLIST_PROFILE` | Profile to use |
 | `CLEANLIST_MODE` | `test` uses the profile's test key (same as `--test`) |
-| `CLEANLIST_HOST` | API base URL (default `https://api.cleanlist.ai`) |
+| `CLEANLIST_HOST` | API base URL (default `https://api.clugtm.com`) |
 | `CLEANLIST_CONFIG_DIR` | Config directory (default `~/.config/cleanlist`) |
 | `CLEANLIST_NO_KEYCHAIN` | Store credentials in the file, not the keychain |
 | `CLEANLIST_OAUTH_ISSUER`, `CLEANLIST_OAUTH_CLIENT_ID` | Sign-in server and client, for staging |

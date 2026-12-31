@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const url = process.argv[2] || 'https://api.cleanlist.ai/openapi-public-v2.json';
+const url = process.argv[2] || 'https://api.clugtm.com/openapi-public-v2.json';
 const spec = /^https?:/.test(url) ? await (await fetch(url)).json() : JSON.parse(readFileSync(url, 'utf8'));
 // A WebSocket route (`cleanlist listen`): OpenAPI never lists one.
 const WEBSOCKETS = ['/api/v2/events/listen'];

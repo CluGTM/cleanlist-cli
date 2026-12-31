@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { CliError, EXIT } from './errors.js';
 
-export const DEFAULT_API_URL = 'https://api.cleanlist.ai';
+export const DEFAULT_API_URL = 'https://api.clugtm.com';
 
 /** One profile = one Cleanlist workspace (org) = one credential. */
 export interface Profile {
