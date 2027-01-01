@@ -10,7 +10,7 @@ import {
   testCredentialName,
   useProfile,
 } from '../config.js';
-import { type Command, confirmSpend, DryRun, intOpt, list, readKey, requireArg, resolveList } from '../context.js';
+import { type Command, confirmAction, confirmSpend, DryRun, intOpt, list, readKey, requireArg, resolveList } from '../context.js';
 import { CliError, EXIT } from '../errors.js';
 import { loginDevice, loginLoopback, revoke } from '../oauth.js';
 
@@ -190,6 +190,32 @@ export const accountCommands: Command[] = [
         if (e instanceof DryRun) return e.output;
         throw e;
       }
+    },
+  },
+  {
+    name: 'premium-sources',
+    args: '[on|off]',
+    summary: "Show, turn on or turn off Premium sources: paid providers that look for what CluGTM data doesn't have.",
+    options: { cap: { type: 'string', desc: 'With on: the most credits they may spend a month. Leave it out to keep the saved cap.' } },
+    examples: ['cleanlist premium-sources', 'cleanlist premium-sources on --cap 200', 'cleanlist premium-sources off'],
+    async run(ctx) {
+      const path = '/api/v2/premium-sources';
+      const to = ctx.args[0];
+      const cap = intOpt(ctx.opts.cap, 'cap');
+      if ((to && to !== 'on' && to !== 'off') || (cap !== undefined && to !== 'on')) {
+        throw new CliError(EXIT.USAGE, 'Use `cleanlist premium-sources`, `premium-sources on [--cap N]` or `premium-sources off`.');
+      }
+      if (to === 'off') return (await ctx.api.request('PATCH', path, { body: { enabled: false } })).data;
+      const { data: now } = await ctx.api.get(path);
+      if (!to) return now;
+      if (now.available) {
+        const limit = cap ?? now.monthly_cap;
+        await confirmAction(
+          ctx,
+          `Turn on Premium sources for the whole workspace? They charge ${now.credits_per_email} credit(s) per email and ${now.credits_per_phone} per phone they find, in every later run, automatic ones too, ${limit === null ? 'with no monthly cap' : `up to ${limit.toLocaleString()} credits a month`}.`,
+        );
+      }
+      return (await ctx.api.request('PATCH', path, { body: { enabled: true, ...(cap === undefined ? {} : { monthly_cap: cap }) } })).data;
     },
   },
   {

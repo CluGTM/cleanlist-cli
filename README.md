@@ -95,7 +95,7 @@ and examples. Lists can be named by id or exact name.
 
 | Group | Commands |
 |---|---|
-| Account | `login`, `logout`, `whoami`, `profiles`, `use`, `credits`, `credits estimate`, `usage` |
+| Account | `login`, `logout`, `whoami`, `profiles`, `use`, `credits`, `credits estimate`, `premium-sources`, `usage` |
 | People | `people search`, `people filters`, `people compile` |
 | Enrich | `enrich person`, `enrich company`, `enrich phone`, `enrich list`, `enrich task`, `enrich csv`, `enrich status`, `batch people`, `batch companies` |
 | Lists | `lists`, `lists get`, `lists create`, `lists rename`, `lists move`, `lists delete`, `lists rows`, `lists add`, `lists remove`, `lists import`, `lists export`, `folders`, `folders create`, `folders rename`, `folders delete` |
@@ -129,6 +129,12 @@ Person enrichments (`enrich person`, `enrich list`, `enrich task`, `enrich csv`,
 never credits, so it holds and charges 0 credits, and anyone Cleanlist's own data doesn't have comes
 back not found. `enrich phone` (reverse phone lookup) has no quote: it asks first,
 then charges 2 credits only when the number matches someone.
+
+On plans with Premium sources, a run only searches CluGTM data until you turn them on. When a finished
+run leaves people without data, the CLI says so. `cleanlist premium-sources on --cap 200` turns them on
+for the whole workspace (it asks first), and `premium-sources off` stops them.
+
+`--match-domain` (`enrich person`, `batch people`) only accepts a work email at the domain you sent.
 
 `agents on`, `agents run` and `plays run` start live work, so they go further.
 The API previews the run (what it does, the most it can spend, and whether its
