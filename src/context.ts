@@ -71,6 +71,8 @@ export interface Quote {
   expires_at: number;
   tool: string;
   crm_note?: string | null;
+  /** Person enrichments: says so when the run will skip the paid providers. */
+  message?: string | null;
   /** Agent and play runs only: what the run can do outside Cleanlist (`sends`, `crm_writes`). */
   effects?: string[] | null;
 }
@@ -100,7 +102,7 @@ export async function confirmSpend(ctx: Ctx, estimate: Record<string, unknown>, 
   const cost = q.credits_to_hold ?? q.estimated_cost;
   const summary = `${what}: ${cost.toLocaleString()} credits for ${q.row_count.toLocaleString()} row(s). Balance ${q.available_credits.toLocaleString()}.`;
   if (ctx.opts['dry-run']) throw new DryRun(q);
-  const note = [effectsNote(q.effects), q.crm_note].filter(Boolean).join(' ');
+  const note = [effectsNote(q.effects), q.crm_note, q.message].filter(Boolean).join(' ');
   // Refusals carry the quote in the error; only log it when going ahead or asking.
   const announce = () => ctx.log(summary + (note ? `\n${note}` : ''));
 

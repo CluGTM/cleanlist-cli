@@ -37,6 +37,11 @@ ask the user to run \`cleanlist login\` or set CLEANLIST_API_KEY).
   and only re-run with \`--yes\` after they approve. A quote is not approval.
   Use \`--max-credits N\` as a ceiling. Person enrichments take \`--records-only\`
   (monthly records, 0 credits; misses anyone Cleanlist's own data doesn't have).
+- A finished enrichment can carry \`premium_sources\`: CluGTM data missed someone
+  and paid providers are off or capped. Tell the user the price and ask; only
+  after a yes run \`cleanlist premium-sources on --yes\`, then enrich the people
+  still missing data again. When its \`reason\` is \`monthly_cap\`, ask for a
+  higher cap and add \`--cap <credits>\`; without it nothing changes.
 - Search seniority values: Owner / Partner, CXO, Vice President, Director,
   Manager, Senior, Entry, Training. Industry labels: \`people filters company_industries <word>\`.
 - Keep rows out of the conversation: write files with \`-o\`/\`--format csv\` and

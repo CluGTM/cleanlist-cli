@@ -66,7 +66,7 @@ const GLOBAL: Record<string, OptSpec> = {
 };
 
 const GROUPS: [string, string][] = [
-  ['Account', 'login logout whoami profiles use credits usage'],
+  ['Account', 'login logout whoami profiles use credits premium-sources usage'],
   ['People', 'people'],
   ['Enrich', 'enrich batch'],
   ['Lists', 'lists folders'],

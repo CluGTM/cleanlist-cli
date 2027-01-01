@@ -6,10 +6,25 @@ import { exportCsv, importCsv } from './lists.js';
 const enc = encodeURIComponent;
 const SCOPES = ['partial', 'full', 'phone-only'];
 
+/** The job's status. A finished run that only CluGTM data searched says how to search premium sources too. */
+async function workflowStatus(ctx: Ctx, workflowId: string, includeResults?: boolean) {
+  const { data } = await ctx.api.get(`/api/v2/enrichment/status/${enc(workflowId)}`, { include_results: includeResults || undefined });
+  const offer = data.premium_sources;
+  if (offer) {
+    const price = `${offer.credits_per_email} credit(s) per email and ${offer.credits_per_phone} per phone they find; misses are free`;
+    ctx.log(
+      offer.reason === 'monthly_cap'
+        ? `CluGTM data doesn't have everyone. Premium sources might, but what's left of this month's cap can't pay for them (${price}). Raise it with \`cleanlist premium-sources on --cap <credits>\`, then run the people still missing data again.`
+        : `CluGTM data doesn't have everyone. Premium sources might: ${price}. Turn them on with \`cleanlist premium-sources on\`, then run the people still missing data again.`,
+    );
+  }
+  return data;
+}
+
 export function waitForWorkflow(ctx: Ctx, workflowId: string, includeResults = false) {
   return poll(
     ctx,
-    async () => (await ctx.api.get(`/api/v2/enrichment/status/${enc(workflowId)}`, { include_results: includeResults || undefined })).data,
+    () => workflowStatus(ctx, workflowId, includeResults),
     (d: any) => isTerminal(d.status),
     `cleanlist enrich status ${workflowId} --wait`,
     (d: any) => `Enrichment ${d.status}: ${d.processed ?? 0}/${d.total ?? '?'} processed.`,
@@ -43,6 +58,12 @@ export const recordsOnlyOpt = {
   'records-only': { type: 'boolean' as const, desc: "Use monthly records only, never credits: costs 0, and anyone Cleanlist's own data doesn't have comes back not found. Needs a plan with monthly records." },
 };
 
+/** --match-domain: only an email at the domain sent counts as found. */
+export const matchDomain = (ctx: Ctx): { match_domain?: true } => (ctx.opts['match-domain'] ? { match_domain: true } : {});
+export const matchDomainOpt = {
+  'match-domain': { type: 'boolean' as const, desc: 'Only accept a work email at the domain sent; an email at another company is skipped and never charged. Needs a domain for every person.' },
+};
+
 const scopeOpt = { scope: { type: 'string' as const, desc: 'partial = email + LinkedIn + title + company (1 credit/row, default); full = + phone (11); phone-only (10).' } };
 const waitOpts = {
   wait: { type: 'boolean' as const, desc: 'Block until the job finishes.' },
@@ -63,6 +84,7 @@ export const enrichCommands: Command[] = [
       company: { type: 'string', desc: 'Company name.' },
       domain: { type: 'string', desc: 'Company domain.' },
       phone: { type: 'boolean', desc: 'Find the email AND a phone number (11 credits instead of 1).' },
+      ...matchDomainOpt,
       ...recordsOnlyOpt,
       list: { type: 'string', desc: 'Save into this list (default "CLI results").' },
       'no-wait': { type: 'boolean', desc: 'Return the workflow id without waiting.' },
@@ -77,6 +99,7 @@ export const enrichCommands: Command[] = [
       if (!o.email && !o.linkedin && !(firstName && (o.company || o.domain))) {
         throw new CliError(EXIT.USAGE, 'Pass --email, --linkedin, or --name with --company/--domain.');
       }
+      if (o['match-domain'] && !o.domain) throw new CliError(EXIT.USAGE, '--match-domain needs --domain.');
       // 'full' is email AND phone (11); the legacy include_phone flag alone means phone only.
       // The route binds include_phone=true into a 'full' quote, so the estimate must send it too.
       const enrichment_type = o.phone ? 'full' : 'partial';
@@ -92,6 +115,7 @@ export const enrichCommands: Command[] = [
         domain: o.domain,
         enrichment_type,
         quote_id,
+        ...matchDomain(ctx),
         ...ro,
       }));
       if (o['no-wait']) return data;
@@ -234,7 +258,7 @@ export const enrichCommands: Command[] = [
       const id = ctx.args[0];
       if (!id) throw new CliError(EXIT.USAGE, 'Pass the workflow id.');
       if (ctx.opts.wait) return waitForWorkflow(ctx, id, Boolean(ctx.opts.results));
-      return (await ctx.api.get(`/api/v2/enrichment/status/${enc(id)}`, { include_results: ctx.opts.results || undefined })).data;
+      return workflowStatus(ctx, id, Boolean(ctx.opts.results));
     },
   },
 ];

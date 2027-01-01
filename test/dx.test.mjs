@@ -658,3 +658,25 @@ test('cli: login refuses a profile name with a colon (the test-key slot)', async
   assert.equal(out.code, EXIT.USAGE);
   assert.match(out.stderr, /can't contain/);
 });
+
+test('premium-sources on: says the price and waits for --yes, then keeps the saved cap', async () => {
+  const now = { available: true, enabled: false, monthly_cap: 250, credits_per_email: 1, credits_per_phone: 10 };
+  const handler = (log) => (req, res) => {
+    let raw = '';
+    req.on('data', (d) => (raw += d));
+    req.on('end', () => {
+      log.push(`${req.method} ${raw}`);
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify(now));
+    });
+  };
+  const asked = [];
+  const no = await runCli(['premium-sources', 'on'], { handler: handler(asked) });
+  assert.equal(no.code, 7);
+  assert.match(no.stderr, /up to 250 credits a month/);
+  assert.deepEqual(asked, ['GET ']);
+  const sent = [];
+  const yes = await runCli(['premium-sources', 'on', '--yes'], { handler: handler(sent) });
+  assert.equal(yes.code, 0);
+  assert.deepEqual(sent, ['GET ', 'PATCH {"enabled":true}']);
+});
